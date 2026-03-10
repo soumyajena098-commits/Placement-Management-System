@@ -37,7 +37,7 @@ import { JobService } from './services/job.service';
 import { ApplicationService } from './services/application.service';
 import { InterviewService } from './services/interview.service';
 
-import { StudentRoutingModule } from './student.routes';
+import { STUDENT_ROUTES } from './student.routes';
 
 @NgModule({
   declarations: [], // Empty since we're using standalone components
@@ -75,7 +75,7 @@ import { StudentRoutingModule } from './student.routes';
     ResumeBuilderComponent,
     PlacementDrivesComponent,
 
-    StudentRoutingModule
+    RouterModule.forChild(STUDENT_ROUTES)
   ],
   providers: [
     StudentService,

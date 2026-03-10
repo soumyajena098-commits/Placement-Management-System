@@ -50,7 +50,7 @@
           <label for="jobType">Job Type *</label>
           <select id="jobType" formControlName="type">
             <option value="fulltime">Full-time</option>
-            <option value="parttime">Part-time</option>
+            <option value="part-time">Part-time</option>
             <option value="internship">Internship</option>
           </select>
         </div>
@@ -135,7 +135,7 @@
         </div>
         <div class="checkbox-grid">
           <label class="checkbox-option" *ngFor="let branch of branches">
-            <input type="checkbox" [checked]="selectedBranches?.includes(branch)" 
+            <input type="checkbox" [checked]="selectedBranches.includes(branch)" 
                    (change)="toggleBranch(branch)">
             <span class="checkbox-checkmark"></span>
             {{ branch }}
@@ -174,7 +174,7 @@
             <h4>Common Skills</h4>
             <div class="skills-grid">
               <span class="skill-tag" *ngFor="let skill of commonSkills" 
-                    [class.selected]="selectedSkills?.includes(skill)"
+                    [class.selected]="selectedSkills.includes(skill)"
                     (click)="toggleSkill(skill)">
                 {{ skill }}
               </span>

@@ -1,0 +1,222 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h2 class="mb-0">Student Registration</h2>
+        </div>
+        <div class="card-body">
+          <!-- Success Message -->
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+            <!-- Personal Details Section -->
+            <h5 class="mt-3 mb-3">Personal Details</h5>
+            
+            <div class="mb-3">
+              <label for="name" class="form-label">Full Name</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="name"
+                formControlName="name"
+                [class.is-invalid]="submitted && registrationForm.get('name')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('name')?.invalid">
+                {{ getErrorMessage('name') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email"
+                formControlName="email"
+                placeholder="student@university.edu.in"
+                [class.is-invalid]="submitted && registrationForm.get('email')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('email')?.invalid">
+                {{ getErrorMessage('email') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input 
+                type="tel" 
+                class="form-control" 
+                id="phone"
+                formControlName="phone"
+                placeholder="10-digit number"
+                [class.is-invalid]="submitted && registrationForm.get('phone')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('phone')?.invalid">
+                {{ getErrorMessage('phone') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="parentEmail" class="form-label">Parent Email</label>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="parentEmail"
+                formControlName="parentEmail"
+                [class.is-invalid]="submitted && registrationForm.get('parentEmail')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('parentEmail')?.invalid">
+                {{ getErrorMessage('parentEmail') }}
+              </div>
+            </div>
+
+            <!-- Academic Info Section -->
+            <h5 class="mt-4 mb-3">Academic Information</h5>
+
+            <div class="mb-3">
+              <label for="rollNumber" class="form-label">Roll Number</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="rollNumber"
+                formControlName="rollNumber"
+                [class.is-invalid]="submitted && registrationForm.get('rollNumber')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('rollNumber')?.invalid">
+                {{ getErrorMessage('rollNumber') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="department" class="form-label">Department</label>
+              <select 
+                class="form-control" 
+                id="department"
+                formControlName="department"
+                [class.is-invalid]="submitted && registrationForm.get('department')?.invalid"
+              >
+                <option value="">Select Department</option>
+                <option value="CSE">Computer Science & Engineering</option>
+                <option value="ECE">Electronics & Communication</option>
+                <option value="ME">Mechanical Engineering</option>
+                <option value="CE">Civil Engineering</option>
+              </select>
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('department')?.invalid">
+                Department is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="course" class="form-label">Course</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="course"
+                formControlName="course"
+                placeholder="e.g., B.Tech"
+                [class.is-invalid]="submitted && registrationForm.get('course')?.invalid"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('course')?.invalid">
+                {{ getErrorMessage('course') }}
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="year" class="form-label">Year</label>
+                <select 
+                  class="form-control" 
+                  id="year"
+                  formControlName="year"
+                  [class.is-invalid]="submitted && registrationForm.get('year')?.invalid"
+                >
+                  <option value="">Select Year</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+                <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('year')?.invalid">
+                  {{ getErrorMessage('year') }}
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="cgpa" class="form-label">CGPA</label>
+                <input 
+                  type="number" 
+                  step="0.01"
+                  class="form-control" 
+                  id="cgpa"
+                  formControlName="cgpa"
+                  placeholder="0.00 - 10.00"
+                  [class.is-invalid]="submitted && registrationForm.get('cgpa')?.invalid"
+                >
+                <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('cgpa')?.invalid">
+                  {{ getErrorMessage('cgpa') }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Password Section -->
+            <h5 class="mt-4 mb-3">Security</h5>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="password"
+                formControlName="password"
+                [class.is-invalid]="submitted && registrationForm.get('password')?.invalid"
+              >
+              <small class="text-muted">Must be at least 8 characters</small>
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.get('password')?.invalid">
+                {{ getErrorMessage('password') }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirm Password</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                [class.is-invalid]="submitted && (registrationForm.hasError('passwordMismatch') || registrationForm.get('confirmPassword')?.invalid)"
+              >
+              <div class="invalid-feedback d-block" *ngIf="submitted && registrationForm.hasError('passwordMismatch')">
+                Passwords do not match
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-4">
+              <button 
+                type="submit" 
+                class="btn btn-primary w-100"
+                [disabled]="loading"
+              >
+                <span *ngIf="!loading">Register</span>
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                <span *ngIf="loading">Registering...</span>
+              </button>
+            </div>
+
+            <div class="mt-3 text-center">
+              <p>Already have an account? <a href="/auth/login">Login here</a></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

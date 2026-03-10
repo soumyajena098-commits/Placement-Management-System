@@ -1,0 +1,183 @@
+<div class="placements-container">
+  <!-- Header -->
+  <div class="placements-header">
+    <div class="container-fluid">
+      <h1><i class="fas fa-briefcase me-2"></i>Eligible Placements</h1>
+      <p>Companies recruiting from your department with matching criteria</p>
+    </div>
+  </div>
+
+  <div class="container-fluid mt-4">
+    <!-- Alert Messages -->
+    <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i>{{ successMessage }}
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Filters & Content -->
+    <div *ngIf="!loading">
+      <!-- Filter Section -->
+      <div class="card filter-card mb-4">
+        <div class="card-body">
+          <h5 class="mb-3"><i class="fas fa-filter me-2"></i>Filter Placements</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Industry</label>
+              <select 
+                class="form-select" 
+                [(ngModel)]="selectedIndustry"
+                (change)="applyFilters()"
+              >
+                <option value="">All Industries</option>
+                <option *ngFor="let industry of industries" [value]="industry">{{ industry }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Position</label>
+              <select 
+                class="form-select" 
+                [(ngModel)]="selectedPosition"
+                (change)="applyFilters()"
+              >
+                <option value="">All Positions</option>
+                <option *ngFor="let position of positions" [value]="position">{{ position }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Minimum Salary (₹ LPA)</label>
+              <input 
+                type="number" 
+                class="form-control" 
+                [(ngModel)]="minSalary"
+                (change)="applyFilters()"
+                placeholder="Enter minimum salary"
+              >
+            </div>
+
+            <div class="col-12">
+              <button 
+                type="button" 
+                class="btn btn-outline-secondary"
+                (click)="resetFilters()"
+              >
+                <i class="fas fa-redo me-2"></i>Reset Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="mb-3">
+        <p class="text-muted">
+          Showing <strong>{{ filteredPlacements.length }}</strong> of <strong>{{ placements.length }}</strong> placements
+        </p>
+      </div>
+
+      <!-- Placements Grid -->
+      <div *ngIf="filteredPlacements.length > 0; else noPlacements" class="row">
+        <div *ngFor="let placement of filteredPlacements" class="col-lg-6 mb-4">
+          <div class="placement-card" [class.ineligible]="!placement.isEligible">
+            <!-- Header -->
+            <div class="placement-header">
+              <div class="company-info">
+                <h4 class="company-name">{{ placement.companyName }}</h4>
+                <span class="industry-badge">{{ placement.industry }}</span>
+              </div>
+              <div class="eligibility-status">
+                <span *ngIf="placement.isEligible" class="badge bg-success">
+                  <i class="fas fa-check me-1"></i>Eligible
+                </span>
+                <span *ngIf="!placement.isEligible" class="badge bg-danger">
+                  <i class="fas fa-times me-1"></i>Ineligible
+                </span>
+              </div>
+            </div>
+
+            <!-- Position & Salary -->
+            <div class="placement-main">
+              <h5 class="position">{{ placement.position }}</h5>
+              <div class="salary-section">
+                <strong>{{ getSalaryFormatted(placement.salary) }}</strong>
+                <span class="text-muted">per annum</span>
+              </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="requirements">
+              <h6>Requirements</h6>
+              <ul class="requirement-list">
+                <li><strong>CGPA:</strong> {{ placement.cgpaRequired }}+</li>
+                <li><strong>Departments:</strong> {{ placement.departmentsAllowed.join(', ') }}</li>
+                <li><strong>Courses:</strong> {{ placement.coursesAllowed.join(', ') }}</li>
+              </ul>
+            </div>
+
+            <!-- Skills -->
+            <div class="skills-section">
+              <h6>Required Skills</h6>
+              <div class="skills-tags">
+                <span *ngFor="let skill of placement.skills" class="skill-tag">
+                  {{ skill }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="description">
+              <p class="text-muted text-truncate">{{ placement.jobDescription }}</p>
+            </div>
+
+            <!-- Deadline & Action -->
+            <div class="placement-footer">
+              <div class="deadline">
+                <i class="fas fa-calendar-alt me-2"></i>
+                <span class="text-muted">Deadline: {{ placement.applicationDeadline | date: 'MMM dd, yyyy' }}</span>
+              </div>
+              <button 
+                type="button" 
+                class="btn btn-apply"
+                (click)="applyForPlacement(placement)"
+                [disabled]="hasApplied(placement) || !placement.isEligible"
+                [class.applied]="hasApplied(placement)"
+              >
+                <span *ngIf="!hasApplied(placement) && placement.isEligible">
+                  <i class="fas fa-paper-plane me-2"></i>Apply Now
+                </span>
+                <span *ngIf="hasApplied(placement)">
+                  <i class="fas fa-check me-2"></i>Applied
+                </span>
+                <span *ngIf="!placement.isEligible">
+                  <i class="fas fa-ban me-2"></i>Not Eligible
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Placements Message -->
+      <ng-template #noPlacements>
+        <div class="col-12">
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h4>No placements found</h4>
+            <p class="text-muted">Try adjusting your filters to see more opportunities</p>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

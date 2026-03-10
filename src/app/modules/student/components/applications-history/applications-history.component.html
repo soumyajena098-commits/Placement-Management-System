@@ -1,0 +1,154 @@
+<div class="applications-container">
+  <!-- Header -->
+  <div class="applications-header">
+    <div class="container-fluid">
+      <h1><i class="fas fa-file-alt me-2"></i>Application History</h1>
+      <p>Track all your job applications and their status</p>
+    </div>
+  </div>
+
+  <div class="container-fluid mt-4">
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div *ngIf="!loading">
+      <!-- Statistics -->
+      <div class="stats-row mb-4">
+        <div class="stat-col">
+          <div class="stat-box">
+            <div class="stat-num">{{ applications.length }}</div>
+            <div class="stat-label">Total Applications</div>
+          </div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-box shortlisted">
+            <div class="stat-num">{{ getStatusStats()['shortlisted'] }}</div>
+            <div class="stat-label">Shortlisted</div>
+          </div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-box accepted">
+            <div class="stat-num">{{ getStatusStats()['accepted'] }}</div>
+            <div class="stat-label">Accepted</div>
+          </div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-box rejected">
+            <div class="stat-num">{{ getStatusStats()['rejected'] }}</div>
+            <div class="stat-label">Rejected</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Sorting -->
+      <div class="controls-section mb-4">
+        <div class="row g-3 align-items-end">
+          <!-- Status Filter -->
+          <div class="col-md-4">
+            <label class="form-label">Filter by Status</label>
+            <div class="status-filter">
+              <button 
+                type="button" 
+                class="status-btn"
+                [class.active]="!selectedStatus"
+                (click)="resetFilters()"
+              >
+                All
+              </button>
+              <button 
+                *ngFor="let status of statuses"
+                type="button" 
+                class="status-btn"
+                [class.active]="selectedStatus === status"
+                [ngClass]="'status-' + status"
+                (click)="filterByStatus(status)"
+              >
+                <i [class]="getStatusIcon(status) + ' me-1'"></i>{{ status | titlecase }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Sort Options -->
+          <div class="col-md-4">
+            <label class="form-label">Sort by</label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="sortBy"
+              (change)="changeSortOrder(sortBy)"
+            >
+              <option value="">Most Recent</option>
+              <option value="recent">Most Recent First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="company">Company Name</option>
+            </select>
+          </div>
+
+          <!-- Results Count -->
+          <div class="col-md-4">
+            <div class="results-info">
+              <strong>{{ filteredApplications.length }}</strong> of <strong>{{ applications.length }}</strong> applications
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications List -->
+      <div *ngIf="filteredApplications.length > 0; else noApplications" class="applications-list">
+        <div *ngFor="let app of filteredApplications; let i = index" class="application-item">
+          <div class="app-status">
+            <div [class]="'status-badge status-' + app.status">
+              <i [class]="getStatusIcon(app.status)"></i>
+            </div>
+          </div>
+
+          <div class="app-details">
+            <div class="app-header">
+              <h5 class="company-name">{{ app.companyName }}</h5>
+              <span [class]="'badge bg-' + getStatusBadgeClass(app.status)">
+                {{ app.status | titlecase }}
+              </span>
+            </div>
+            <div class="job-position">{{ app.position }}</div>
+            <div class="app-meta">
+              <span class="applied-date">
+                <i class="fas fa-calendar-alt me-1"></i>{{ getFormattedDate(app.appliedDate) }}
+              </span>
+              <span class="days-ago text-muted">{{ getDaysAgo(app.appliedDate) }}</span>
+            </div>
+            <div *ngIf="app.notes" class="app-notes">
+              <small class="text-muted">{{ app.notes }}</small>
+            </div>
+          </div>
+
+          <div class="app-action">
+            <button type="button" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Applications Message -->
+      <ng-template #noApplications>
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <h4>No applications yet</h4>
+          <p class="text-muted">Start exploring eligible companies and submit your applications</p>
+          <a href="/student/eligible-placements" class="btn btn-primary mt-3">
+            <i class="fas fa-briefcase me-2"></i>View Eligible Companies
+          </a>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

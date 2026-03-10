@@ -1,340 +1,178 @@
-<!-- student-dashboard.component.html -->
 <div class="dashboard-container">
-  <!-- Welcome Section with Profile Info -->
-  <div class="welcome-section">
-    <div class="welcome-content">
-      <div class="welcome-text">
-        <h1>Welcome back, {{ student?.personalInfo?.firstName }}! 👋</h1>
-        <p>Here's your placement activity summary</p>
-      </div>
-      <div class="profile-badge">
-        <div class="profile-avatar">
-          <i class="fas fa-user-graduate"></i>
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col">
+          <h1 class="mb-1">Welcome, {{ studentName }}!</h1>
+          <p class="text-muted mb-0">{{ studentEmail }}</p>
         </div>
-        <div class="profile-info">
-          <span class="student-name">{{ student?.personalInfo?.firstName }} {{ student?.personalInfo?.lastName }}</span>
-          <span class="student-id">ID: {{ student?.id }}</span>
+        <div class="col-auto">
+          <button class="btn btn-outline-light" [routerLink]="['/student/profile']">
+            <i class="fas fa-user me-2"></i>View Profile
+          </button>
         </div>
-      </div>
-    </div>
-    <div class="profile-progress">
-      <div class="progress-info">
-        <span>Profile Completion</span>
-        <span>{{ stats.profileCompletion }}%</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" [style.width.%]="stats.profileCompletion"></div>
-      </div>
-      <button routerLink="/student/profile" class="complete-profile-btn">
-        Complete Profile
-      </button>
-    </div>
-  </div>
-
-  <!-- Stats Cards with Icons -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-header">
-        <div class="stat-icon applications">
-          <i class="fas fa-file-alt"></i>
-        </div>
-        <span class="stat-trend positive" *ngIf="stats.totalApplications > 0">
-          <i class="fas fa-arrow-up"></i>
-        </span>
-      </div>
-      <div class="stat-info">
-        <h3>{{ stats.totalApplications }}</h3>
-        <p>Total Applications</p>
-      </div>
-      <div class="stat-detail">
-        <span>{{ stats.pendingApplications }} pending</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-header">
-        <div class="stat-icon pending">
-          <i class="fas fa-clock"></i>
-        </div>
-        <span class="stat-trend" *ngIf="stats.pendingApplications > 0">
-          {{ stats.pendingApplications }}
-        </span>
-      </div>
-      <div class="stat-info">
-        <h3>{{ stats.pendingApplications }}</h3>
-        <p>Pending Reviews</p>
-      </div>
-      <div class="stat-detail">
-        <span>Under review</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-header">
-        <div class="stat-icon interviews">
-          <i class="fas fa-calendar-alt"></i>
-        </div>
-        <span class="stat-badge" *ngIf="stats.interviewsScheduled > 0">
-          {{ stats.interviewsScheduled }}
-        </span>
-      </div>
-      <div class="stat-info">
-        <h3>{{ stats.interviewsScheduled }}</h3>
-        <p>Interviews</p>
-      </div>
-      <div class="stat-detail">
-        <span>Upcoming</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-header">
-        <div class="stat-icon profile">
-          <i class="fas fa-user-check"></i>
-        </div>
-        <span class="stat-percentage">{{ stats.profileCompletion }}%</span>
-      </div>
-      <div class="stat-info">
-        <h3>{{ stats.profileCompletion }}%</h3>
-        <p>Profile Complete</p>
-      </div>
-      <div class="stat-detail">
-        <a routerLink="/student/profile" class="improve-link">
-          Improve <i class="fas fa-arrow-right"></i>
-        </a>
       </div>
     </div>
   </div>
 
-  <!-- Main Content Grid -->
-  <div class="content-grid">
-    <!-- Upcoming Interviews -->
-    <div class="content-card">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="fas fa-calendar-check card-icon"></i>
-          <h3>Upcoming Interviews</h3>
-        </div>
-        <a routerLink="/student/interviews" class="view-all">
-          View All <i class="fas fa-chevron-right"></i>
-        </a>
-      </div>
-      <div class="card-body">
-        <div class="interviews-list">
-          <div *ngFor="let interview of interviews.slice(0, 3)" class="interview-item">
-            <div class="interview-time">
-              <div class="time-badge">
-                <span class="time">{{ interview.schedule.date | date:'dd' }}</span>
-                <span class="month">{{ interview.schedule.date | date:'MMM' }}</span>
-              </div>
-            </div>
-            <div class="interview-details">
-              <h4>{{ interview.jobTitle }}</h4>
-              <p class="company">{{ interview.companyName }}</p>
-              <div class="interview-meta">
-                <span class="meta-item">
-                  <i class="far fa-clock"></i>
-                  {{ interview.schedule.time }}
-                </span>
-                <span class="meta-item">
-                  <i class="fas fa-video"></i>
-                  {{ interview.schedule.mode }}
-                </span>
-              </div>
-            </div>
-            <div class="interview-actions">
-              <span class="status-badge {{ interview.status }}">
-                {{ interview.status }}
-              </span>
-              <button class="btn-prepare" routerLink="/student/interview-prep">
-                Prepare
-              </button>
-            </div>
-          </div>
-          <div *ngIf="interviews.length === 0" class="empty-state">
-            <i class="fas fa-calendar-times"></i>
-            <p>No upcoming interviews</p>
-            <small>Keep applying to get interview calls</small>
-          </div>
-        </div>
+  <div class="container-fluid mt-4">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
       </div>
     </div>
 
-    <!-- Recommended Jobs -->
-    <div class="content-card">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="fas fa-briefcase card-icon"></i>
-          <h3>Recommended Jobs</h3>
-        </div>
-        <a routerLink="/student/job-search" class="view-all">
-          View All <i class="fas fa-chevron-right"></i>
-        </a>
-      </div>
-      <div class="card-body">
-        <div class="jobs-list">
-          <div *ngFor="let job of recommendedJobs" class="job-item">
-            <div class="job-company">
-              <div class="company-avatar">
-                {{ job.companyName.charAt(0) }}
-              </div>
-            </div>
-            <div class="job-details">
-              <h4>{{ job.title }}</h4>
-              <p class="company-name">{{ job.companyName }}</p>
-              <div class="job-meta">
-                <span class="meta-tag location">
-                  <i class="fas fa-map-marker-alt"></i>
-                  {{ job.location }}
-                </span>
-                <span class="meta-tag salary">
-                  <i class="fas fa-money-bill-wave"></i>
-                  ₹{{ job.salary.min/1000 }}k - {{ job.salary.max/1000 }}k
-                </span>
-              </div>
-              <div class="job-skills">
-                <span *ngFor="let skill of job.skillsRequired.slice(0, 2)" class="skill-tag">
-                  {{ skill }}
-                </span>
-                <span *ngIf="job.skillsRequired.length > 2" class="more-skills">
-                  +{{ job.skillsRequired.length - 2 }} more
-                </span>
-              </div>
-            </div>
-            <div class="job-actions">
-              <button class="apply-btn" routerLink="/student/job-search/{{job.id}}">
-                Apply Now
-              </button>
-            </div>
-          </div>
-          <div *ngIf="recommendedJobs.length === 0" class="empty-state">
-            <i class="fas fa-search"></i>
-            <p>No recommended jobs</p>
-            <small>Update your profile for better recommendations</small>
-          </div>
+    <!-- Main Content -->
+    <div *ngIf="!loading">
+      <!-- Notifications Section -->
+      <div *ngIf="notifications.length > 0" class="mb-4">
+        <div *ngFor="let notif of notifications" 
+             [class]="'alert alert-' + notif.type + ' alert-dismissible fade show'" 
+             role="alert">
+          <i [class]="notif.icon + ' me-2'"></i>
+          {{ notif.message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
       </div>
-    </div>
 
-    <!-- Recent Applications -->
-    <div class="content-card">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="fas fa-file-contract card-icon"></i>
-          <h3>Recent Applications</h3>
-        </div>
-        <a routerLink="/student/applications" class="view-all">
-          View All <i class="fas fa-chevron-right"></i>
-        </a>
-      </div>
-      <div class="card-body">
-        <div class="applications-list">
-          <div *ngFor="let application of applications.slice(0, 4)" class="application-item">
-            <div class="app-status">
-              <div class="status-indicator {{ application.status }}"></div>
+      <!-- Profile Summary Card -->
+      <div class="row mb-4">
+        <div class="col-lg-4">
+          <div class="card profile-summary h-100">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>Profile Summary</h5>
             </div>
-            <div class="app-details">
-              <h4>{{ application.jobTitle }}</h4>
-              <p class="company-name">{{ application.companyName }}</p>
-              <div class="app-meta">
-                <span class="meta-item">
-                  <i class="far fa-calendar"></i>
-                  {{ application.appliedDate | date:'mediumDate' }}
-                </span>
-                <span class="meta-item days-ago">
-                  {{ calculateDaysAgo(application.appliedDate) }} ago
-                </span>
+            <div class="card-body">
+              <div class="profile-item">
+                <strong>Name:</strong>
+                <span>{{ studentName }}</span>
+              </div>
+              <div class="profile-item">
+                <strong>Email:</strong>
+                <span class="text-truncate" [title]="studentEmail">{{ studentEmail }}</span>
+              </div>
+              <div class="profile-item">
+                <strong>Department:</strong>
+                <span>{{ department || 'N/A' }}</span>
+              </div>
+              <div class="profile-item">
+                <strong>CGPA:</strong>
+                <span class="badge bg-success">{{ cgpa.toFixed(2) }}</span>
               </div>
             </div>
-            <div class="app-actions">
-              <span class="status-badge {{ application.status }}">
-                {{ application.status }}
-              </span>
-              <button class="btn-track" routerLink="/student/applications">
-                Track
-              </button>
-            </div>
-          </div>
-          <div *ngIf="applications.length === 0" class="empty-state">
-            <i class="fas fa-file-alt"></i>
-            <p>No applications yet</p>
-            <small>Start applying to jobs today</small>
-            <button routerLink="/student/job-search" class="browse-jobs-btn">
-              <i class="fas fa-search"></i> Browse Jobs
-            </button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Quick Actions & Stats -->
-    <div class="content-card quick-actions-card">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="fas fa-bolt card-icon"></i>
-          <h3>Quick Actions</h3>
+        <!-- Application Statistics -->
+        <div class="col-lg-8">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="stat-card total">
+                <div class="stat-value">{{ applicationStats.total }}</div>
+                <div class="stat-label">Total Applications</div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="stat-card applied">
+                <div class="stat-value">{{ applicationStats.applied }}</div>
+                <div class="stat-label">Applied</div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="stat-card shortlisted">
+                <div class="stat-value">{{ applicationStats.shortlisted }}</div>
+                <div class="stat-label">Shortlisted</div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="stat-card accepted">
+                <div class="stat-value">{{ applicationStats.accepted }}</div>
+                <div class="stat-label">Accepted</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="card-body">
-        <div class="quick-actions-grid">
-          <button routerLink="/student/job-search" class="action-btn">
-            <div class="action-icon">
-              <i class="fas fa-search"></i>
-            </div>
-            <span>Search Jobs</span>
-          </button>
-          
-          <button routerLink="/student/resume-builder" class="action-btn">
-            <div class="action-icon">
-              <i class="fas fa-file-pdf"></i>
-            </div>
-            <span>Update Resume</span>
-          </button>
-          
-          <button routerLink="/student/profile" class="action-btn">
-            <div class="action-icon">
+
+      <!-- Navigation Cards -->
+      <div class="row">
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('profile')">
+            <div class="nav-card-icon">
               <i class="fas fa-user-edit"></i>
             </div>
-            <span>Edit Profile</span>
-          </button>
-          
-          <button routerLink="/student/placement-drives" class="action-btn">
-            <div class="action-icon">
-              <i class="fas fa-calendar-day"></i>
+            <h5 class="nav-card-title">Profile Management</h5>
+            <p class="nav-card-desc">Update personal and academic information</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              Go to Profile <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('eligible-placements')">
+            <div class="nav-card-icon">
+              <i class="fas fa-briefcase"></i>
             </div>
-            <span>View Drives</span>
-          </button>
-          
-          <button routerLink="/student/interview-prep" class="action-btn">
-            <div class="action-icon">
+            <h5 class="nav-card-title">Eligible Placements</h5>
+            <p class="nav-card-desc">View and apply for companies</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              Explore Companies <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('applications')">
+            <div class="nav-card-icon">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <h5 class="nav-card-title">Application History</h5>
+            <p class="nav-card-desc">Track your applications and status</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              View Applications <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('resume')">
+            <div class="nav-card-icon">
+              <i class="fas fa-file-pdf"></i>
+            </div>
+            <h5 class="nav-card-title">Resume</h5>
+            <p class="nav-card-desc">Manage your resume files</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              Upload Resume <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('interviews')">
+            <div class="nav-card-icon">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <h5 class="nav-card-title">Interviews</h5>
+            <p class="nav-card-desc">View scheduled interviews</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              View Schedule <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-3">
+          <div class="nav-card" (click)="navigateTo('placement-drives')">
+            <div class="nav-card-icon">
               <i class="fas fa-graduation-cap"></i>
             </div>
-            <span>Interview Prep</span>
-          </button>
-          
-          <button routerLink="/student/interview-feedback" class="action-btn">
-            <div class="action-icon">
-              <i class="fas fa-comment-alt"></i>
-            </div>
-            <span>View Feedback</span>
-          </button>
-        </div>
-        
-        <div class="activity-stats">
-          <h4>Activity Summary</h4>
-          <div class="stats-list">
-            <div class="stat-line">
-              <span>Applications this week</span>
-              <span class="stat-value">3</span>
-            </div>
-            <div class="stat-line">
-              <span>Profile views</span>
-              <span class="stat-value">12</span>
-            </div>
-            <div class="stat-line">
-              <span>Interviews this month</span>
-              <span class="stat-value">{{ stats.interviewsScheduled }}</span>
-            </div>
+            <h5 class="nav-card-title">Placement Drives</h5>
+            <p class="nav-card-desc">Active recruitment drives</p>
+            <a href="javascript:void(0)" class="nav-card-link">
+              View Drives <i class="fas fa-arrow-right ms-2"></i>
+            </a>
           </div>
         </div>
       </div>

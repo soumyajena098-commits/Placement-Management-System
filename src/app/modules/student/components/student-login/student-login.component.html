@@ -1,0 +1,91 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Student Login</h1>
+      <p class="tagline">Placement Management System</p>
+    </div>
+
+    <div class="login-body">
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Login Failed!</strong> {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-envelope"></i>
+            </span>
+            <input 
+              type="email" 
+              class="form-control" 
+              id="email"
+              formControlName="email"
+              placeholder="Enter your email"
+              [class.is-invalid]="submitted && loginForm.get('email')?.invalid"
+            >
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="submitted && loginForm.get('email')?.invalid">
+            {{ getErrorMessage('email') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              class="form-control" 
+              id="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              [class.is-invalid]="submitted && loginForm.get('password')?.invalid"
+            >
+            <button 
+              type="button" 
+              class="btn btn-outline-secondary"
+              (click)="togglePasswordVisibility()"
+              tabindex="-1"
+            >
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="submitted && loginForm.get('password')?.invalid">
+            {{ getErrorMessage('password') }}
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn btn-primary w-100 btn-lg"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading">
+            <i class="fas fa-sign-in-alt me-2"></i>Login
+          </span>
+          <span *ngIf="loading">
+            <span class="spinner-border spinner-border-sm me-2"></span>Logging in...
+          </span>
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>OR</span>
+      </div>
+
+      <div class="additional-options">
+        <p><a href="/auth/forgot-password" class="link-primary">Forgot Password?</a></p>
+        <p>Don't have an account? <a href="/auth/register" class="link-primary fw-bold">Register here</a></p>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <small>&copy; 2024 Placement Management System. All rights reserved.</small>
+    </div>
+  </div>
+</div>

@@ -1,143 +1,120 @@
-// student-dashboard.component.ts
-import { Component, OnInit } from '@angular/core';
-import { StudentService } from '../../services/student.service';
-import { ApplicationService } from '../../services/application.service';
-import { InterviewService } from '../../services/interview.service';
-import { JobService } from '../../services/job.service';
-import { Student } from '../../models/student.model';
-import { JobApplication } from '../../models/job.model';
-import { Interview } from '../../models/interview.model';
-import { Job } from '../../models/job.model';
-import { CommonModule, DatePipe } from '@angular/common';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../../core/services/auth.service';
+import { StudentService } from '../../../../core/services/student.service';
+import { PlacementService } from '../../../../core/services/placement.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [DatePipe, CommonModule, RouterLink],
+  standalone: true,
+  imports: [CommonModule, RouterLink],
   templateUrl: './student-dashboard.component.html',
   styleUrls: ['./student-dashboard.component.css']
 })
-export class StudentDashboardComponent implements OnInit {
-  student: Student | null = null;
-  applications: JobApplication[] = [];
-  interviews: Interview[] = [];
-  recommendedJobs: Job[] = [];
-  stats = {
-    totalApplications: 0,
-    pendingApplications: 0,
-    interviewsScheduled: 0,
-    profileCompletion: 0
-  };
-
-  constructor(
-    private studentService: StudentService,
-    private applicationService: ApplicationService,
-    private interviewService: InterviewService,
-    private jobService: JobService
-  ) {}
+export class StudentDashboardComponent implements OnInit, OnDestroy {
+  studentName = '';
+  studentEmail = '';
+  department = '';
+  cgpa = 0;
+  notifications: any[] = [];
+  applicationStats = { total: 0, applied: 0, shortlisted: 0, rejected: 0, accepted: 0 };
+  loading = true;
+  
+  private authService = inject(AuthService);
+  private studentService = inject(StudentService);
+  private placementService = inject(PlacementService);
+  private router = inject(Router);
+  private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
     this.loadDashboardData();
   }
 
   loadDashboardData(): void {
-    const studentId = '123'; // Get from auth service
-    
+    // Check authentication
+    const currentUser = this.authService.currentUserValue;
+    if (!currentUser) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+
+    this.studentName = currentUser.name;
+    this.studentEmail = currentUser.email;
+
     // Load student profile
-    this.studentService.getStudentProfile(studentId).subscribe({
-      next: (student) => {
-        this.student = student;
-        this.calculateProfileCompletion();
-      },
-      error: (error) => {
-        console.error('Error loading student profile:', error);
-      }
-    });
+    this.studentService.getStudentProfile()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (profile) => {
+          this.department = profile.department;
+          this.cgpa = profile.cgpa;
+        },
+        error: (error) => {
+          console.error('Error loading profile:', error);
+          const cached = this.studentService.getCachedProfile();
+          if (cached) {
+            this.department = cached.department;
+            this.cgpa = cached.cgpa;
+          }
+        }
+      });
 
-    // Load applications
-    this.applicationService.getStudentApplications(studentId).subscribe({
-      next: (applications) => {
-        this.applications = applications.filter(
-          app => app.status !== 'draft'
-        ) as JobApplication[];
-        this.calculateApplicationStats();
-      },
-      error: (error) => {
-        console.error('Error loading applications:', error);
-      }
-    });
-
-    // Load interviews
-    this.interviewService.getStudentInterviews(studentId).subscribe({
-      next: (interviews) => {
-        this.interviews = interviews;
-        this.stats.interviewsScheduled = interviews.length;
-      },
-      error: (error) => {
-        console.error('Error loading interviews:', error);
-      }
-    });
-
-    // Load recommended jobs
-      // Load recommended jobs
-    this.jobService.getRecommendedJobs(studentId).subscribe({
-      next: (jobs: Job[]) => {
-        this.recommendedJobs = jobs.slice(0, 4);
-      },
-      error: (error: any) => {
-        console.error('Error loading recommended jobs:', error);
-      }
-    });
+    // Load application statistics
+    this.placementService.getApplications()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.applicationStats = this.placementService.getApplicationStats();
+          this.loadNotifications();
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Error loading applications:', error);
+          this.applicationStats = this.placementService.getApplicationStats();
+          this.loading = false;
+        }
+      });
   }
 
-  calculateProfileCompletion(): void {
-    if (!this.student) return;
-    let completion = 0;
-    
-    // Personal info (25%)
-    const personalInfo = this.student.personalInfo;
-    if (personalInfo.firstName && personalInfo.lastName && 
-        personalInfo.email && personalInfo.phone) {
-      completion += 25;
+  loadNotifications(): void {
+    // Simulate notifications based on application status
+    const stats = this.applicationStats;
+    this.notifications = [];
+
+    if (stats.shortlisted > 0) {
+      this.notifications.push({
+        type: 'success',
+        message: `Congratulations! You have ${stats.shortlisted} shortlist(s) waiting for you!`,
+        icon: 'fas fa-check-circle'
+      });
     }
-    
-    // Academic info (25%)
-    const academicInfo = this.student.academicInfo;
-    if (academicInfo.college && academicInfo.degree && 
-        academicInfo.branch && academicInfo.cgpa) {
-      completion += 25;
+
+    if (stats.rejected > 0) {
+      this.notifications.push({
+        type: 'warning',
+        message: `${stats.rejected} application(s) were not selected. Keep trying!`,
+        icon: 'fas fa-exclamation-circle'
+      });
     }
-    
-    // Skills (25%)
-    if (this.student.skills && this.student.skills.length >= 3) {
-      completion += 25;
+
+    if (stats.total === 0) {
+      this.notifications.push({
+        type: 'info',
+        message: 'No applications yet. Check eligible companies and apply now!',
+        icon: 'fas fa-info-circle'
+      });
     }
-    
-    // Resume (25%)
-    if (this.student.resumeUrl) {
-      completion += 25;
-    }
-    
-    this.stats.profileCompletion = completion;
   }
 
-  calculateApplicationStats(): void {
-    this.stats.totalApplications = this.applications.length;
-    this.stats.pendingApplications = this.applications.filter(
-      app => app.status === 'applied' || app.status === 'under-review'
-    ).length;
+  navigateTo(route: string): void {
+    this.router.navigate(['/student', route]);
   }
 
-  calculateDaysAgo(date: Date): string {
-    const now = new Date();
-    const appliedDate = new Date(date);
-    const diffTime = Math.abs(now.getTime() - appliedDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return '1 day';
-    if (diffDays < 7) return `${diffDays} days`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks`;
-    return `${Math.floor(diffDays / 30)} months`;
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

@@ -174,7 +174,7 @@
         </div>
         <div class="checkbox-grid">
           <label class="checkbox-option" *ngFor="let branch of branches">
-            <input type="checkbox" [checked]="selectedBranches?.includes(branch)" 
+            <input type="checkbox" [checked]="selectedBranches.includes(branch)" 
                    (change)="toggleBranch(branch)">
             <span class="checkbox-checkmark"></span>
             {{ branch }}
@@ -197,7 +197,7 @@
           <label for="passingYear">Year of Passing</label>
           <select id="passingYear" formControlName="eligibility.yearOfPassing" multiple>
             <option *ngFor="let year of [2023, 2024, 2025, 2026]" [value]="year"
-                    [selected]="selectedBranches?.includes(year.toString())">{{ year }}</option>
+                    [selected]="selectedBranches.includes(year.toString())">{{ year }}</option>
           </select>
           <div class="help-text">Hold Ctrl to select multiple years</div>
         </div>
@@ -214,7 +214,7 @@
             <h4>Common Skills</h4>
             <div class="skills-grid">
               <span class="skill-tag" *ngFor="let skill of commonSkills" 
-                    [class.selected]="selectedSkills?.includes(skill)"
+                    [class.selected]="selectedSkills.includes(skill)"
                     (click)="toggleSkill(skill)">
                 {{ skill }}
               </span>
